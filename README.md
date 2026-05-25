@@ -107,6 +107,16 @@ This project was built to practice backend development, including authentication
 * 投稿の作成・閲覧・編集・削除機能を実装
 * 投稿者本人のみ編集・削除できる認可制御を実装
 
+### v1.2 - Validation and Error Handling Improvement
+
+- Added validation for post title and content
+- Prevented empty title and empty content from being submitted
+- Added maximum length validation for title and content
+- Displayed validation error messages on create and edit forms
+- Improved handling of non-existing post IDs
+- Improved handling of unauthorized edit and delete operations
+- Added basic validation tests for post forms
+
 ## Screenshots
 
 ### 投稿一覧画面

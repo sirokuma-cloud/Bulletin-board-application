@@ -1,6 +1,8 @@
 package com.example.board.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Post {
@@ -9,8 +11,12 @@ public class Post {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Title is required")
+    @Size(max = 50, message = "Title must be 50 characters or less")
     private String title;
 
+    @NotBlank(message = "Content is required")
+    @Size(max = 500, message = "Content must be 500 characters or less")
     private String content;
 
     @ManyToOne

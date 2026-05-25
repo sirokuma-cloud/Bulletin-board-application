@@ -33,3 +33,10 @@ build/
 .vscode/
 .DS_Store
 .DS_Store
+.idea_backup/
+
+.idea/
+.idea_backup/
+target/
+*.class
+.DS_Store

@@ -1,135 +1,228 @@
-# Simple Bulletin Board Application　簡易的な掲示板アプリ
+# Bulletin Board Application
 
-## Overview　概要
+Java / Spring Bootで開発した、ユーザー認証・認可機能付きの掲示板アプリケーションです。  
+投稿の作成・閲覧・編集・削除に加え、ログインユーザーと投稿者を紐付け、投稿者本人のみが編集・削除できる権限制御を実装しました。
 
-This is a simple bulletin board application with CRUD functionality and user authentication.
-It allows users to create, read, update, and delete posts after logging in.
+---
 
-簡易的なCRUD機能とユーザー認証を搭載した掲示板アプリ。
-ユーザーに投稿、閲覧、更新、削除をログイン後可能にする。
+## Overview
 
-## Tech Stack　使用技術
+This is a bulletin board web application built with Java and Spring Boot.
 
-* Java
-* Spring Boot
-* H2 Database (or MySQL)
-* Spring Security
+Users can register, log in, create posts, view posts, edit their own posts, and delete their own posts.  
+The application also includes authentication and authorization features using Spring Security.
 
-## Features　仕様
+このアプリケーションは、Java / Spring Bootを用いて開発した掲示板アプリです。  
+単なるCRUD機能だけでなく、ユーザー登録・ログイン機能、投稿者本人のみが編集・削除できる認可制御、ユーザーと投稿のリレーション設計を実装しています。
 
-* User registration and login (unique user)
-* Create posts
-* View post list
-* Edit posts
-* Delete posts
-* Only the author can edit or delete their own posts
+---
 
-* ユーザー認証とログイン （ユーザー名重複禁止）
-* 投稿作成
-* 掲示板閲覧
-* 投稿編集・削除
-* 投稿者のみが編集・削除
+## Purpose
 
-## Key Points　特徴
+このプロジェクトは、バックエンド開発の基礎を実装レベルで理解することを目的に制作しました。
 
-* Designed based on MVC architecture
-* Implemented user authentication and authorization
-* Established relationships between users and posts
-* Prevented unauthorized operations (users can only modify their own posts)
+特に、以下の点を重点的に学習・実装しました。
 
-* MVCアーキテクチャに基づいた設計
-* ユーザー認証（Authentication）および認可（Authorization）の実装
-* ユーザーと投稿間におけるリレーションシップの構築
-* 権限管理の徹底（ユーザー本人以外の投稿編集・削除を制限）
+- Java / Spring Bootを用いたWebアプリケーション開発
+- MVCアーキテクチャに基づいた設計
+- Spring Securityを用いたユーザー認証
+- ログインユーザーと投稿データの紐付け
+- 投稿者本人のみ編集・削除できる認可制御
+- Thymeleafを用いた画面表示と条件分岐
+- Git / GitHubを用いたバージョン管理
+- UI改善による操作性・視認性の向上
 
-## Future Improvements　今後の改善点
+---
 
-* Convert to REST API
-* Separate frontend (e.g., React)
-* Further improve UI/UX based on user feedback
-* Add validation and error handling
+## Tech Stack
 
-* REST APIへの移行
-* フロントエンドの分離（Reactなどの導入）
-* ユーザー視点に基づいたUI/UXのさらなる改善
-* バリデーション（入力チェック）およびエラーハンドリングの追加
+| Category | Technology |
+|---|---|
+| Language | Java |
+| Framework | Spring Boot |
+| Security | Spring Security |
+| Template Engine | Thymeleaf |
+| Database | H2 Database / MySQL |
+| Build Tool | Maven |
+| Version Control | Git / GitHub |
+| Frontend | HTML / CSS |
 
-## UI/UX Improvement　UI/UX改善
+---
 
-In version 1.1, the UI was improved to make the application easier to use and more visually organized.
-A shared CSS file was added, and the layout of the login, registration, post list, and form pages was redesigned.
+## Features
 
-Version 1.1では、アプリケーションの使いやすさと視認性を高めるためにUI改善を行いました。
-共通CSSファイルを追加し、ログイン画面、ユーザー登録画面、投稿一覧画面、投稿フォームのレイアウトを改善しました。
+### User Features
 
-### Improvements　改善内容
+- User registration
+- User login / logout
+- Create posts
+- View post list
+- Edit own posts
+- Delete own posts
 
-* Added a shared CSS file
-* Improved login and registration page layout
-* Redesigned post list using card-style UI
-* Improved form design for creating and editing posts
-* Fixed template and layout issues after UI changes
+### Authentication and Authorization Features
 
-* 共通CSSファイルを追加
-* ログイン画面・ユーザー登録画面のレイアウトを改善
-* 投稿一覧をカード型UIに変更
-* 投稿作成・編集フォームのデザインを改善
-* UI変更に伴うテンプレート・レイアウトの不具合を修正
+- Only logged-in users can create posts
+- Each post is linked to the user who created it
+- Only the author of a post can edit or delete it
+- Edit and delete buttons are displayed only to the post author
+- Unauthorized operations are restricted at the controller level
 
-## Motivation　動機
+### UI Features
 
-This project was built to practice backend development, including authentication, database design, and CRUD operations.
+- Card-style post list
+- Improved login page layout
+- Improved registration page layout
+- Improved post creation and edit forms
+- Shared CSS file for consistent design
 
-このプロジェクトは、認証機能、データベース設計、およびCRUD操作を含むバックエンド開発の習得を目的として作成しました。
+---
 
+## Key Implementation Points
 
-## Version History　バージョン履歴
+### 1. Authentication with Spring Security
 
-### v1.1 - UI Improvement　UI改善
+Spring Securityを用いて、ユーザー登録・ログイン・ログアウト機能を実装しました。  
+ログイン状態に応じて表示内容や操作可能な機能を制御しています。
 
-* Added shared CSS for consistent design
-* Improved screen layout and readability
-* Redesigned post list, login, registration, and form pages
-* Fixed template rendering issues caused by UI updates
+### 2. User and Post Relationship
 
-* 共通CSSを追加し、画面全体のデザインを統一
-* レイアウトと視認性を改善
-* 投稿一覧、ログイン、ユーザー登録、投稿フォーム画面を改善
-* UI変更時に発生したテンプレート表示エラーを修正
+UserエンティティとPostエンティティの関係を設計し、各投稿がどのユーザーによって作成されたものかを管理できるようにしました。
 
-### v1.0 - Initial Release　初期リリース
+これにより、投稿データとユーザー情報を紐付け、投稿者本人のみが操作できる仕組みを実装しています。
 
-* Implemented user registration and login
-* Implemented CRUD functionality for posts
-* Added authorization so only authors can edit or delete their own posts
+### 3. Authorization Control
 
-* ユーザー登録・ログイン機能を実装
-* 投稿の作成・閲覧・編集・削除機能を実装
-* 投稿者本人のみ編集・削除できる認可制御を実装
+投稿者本人のみが編集・削除できるように、Controller側でログインユーザーと投稿者を比較する処理を実装しました。
+
+また、Thymeleaf側でも条件分岐を行い、投稿者本人の場合のみ編集・削除ボタンを表示するようにしています。
+
+### 4. UI/UX Improvement
+
+Version 1.1では、共通CSSファイルを追加し、ログイン画面、ユーザー登録画面、投稿一覧画面、投稿フォームのデザインを改善しました。
+
+投稿一覧はカード型UIに変更し、情報の見やすさと操作性を高めました。
+
+---
 
 ## Screenshots
 
-### 投稿一覧画面
-![投稿一覧画面](docs/images/Posts-screen.png)
+### Post List
 
-### ログイン画面
-![ログイン画面](docs/images/login-screen.png)
+![Post List](docs/images/Posts-screen.png)
 
-### 新規投稿画面
-![新規投稿画面](docs/images/CreateAccount-screen.png)
+### Login
 
-### 投稿一覧（別ユーザー視点）画面
-![投稿一覧(別ユーザー視点）画面](docs/images/PostsSubjective-screen.png)
+![Login](docs/images/login-screen.png)
 
-## How to Run / 実行方法
+### Create Account / New Post Form
 
-*```bash
+![Create Account](docs/images/CreateAccount-screen.png)
+
+### Post List from Another User's View
+
+![Another User View](docs/images/PostsSubjective-screen.png)
+
+---
+
+## How to Run
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/sirokuma-cloud/Bulletin-board-application.git
+```
+
+### 2. Move to the project directory
+
+```bash
 cd Bulletin-board-application
+```
+
+### 3. Run the application
+
+```bash
 ./mvnw spring-boot:run
+```
 
-## Development Challenges / 苦労した点
+### 4. Open in browser
 
-* Spring Security導入後、ログインユーザーと投稿者情報の紐付けでエラーが発生したため、認証情報の取得方法とEntity間のリレーションを見直した。
-* 投稿者本人のみ編集・削除できるようにするため、Controller側とThymeleaf側の両方で権限チェックを行った。
-* UI改善時にテンプレートエラーが発生したため、Thymeleafの式と認証情報の扱いを確認しながら修正した。
+After starting the application, open the following URL in your browser.
+
+```text
+http://localhost:8080
+```
+
+---
+
+## Development Challenges
+
+開発中に特に苦労した点は、Spring Security導入後のログインユーザー情報と投稿者情報の紐付けです。
+
+当初は、Thymeleaf上でログインユーザーと投稿者を比較する処理においてエラーが発生しました。  
+そのため、認証情報の取得方法、UserエンティティとPostエンティティのリレーション、ControllerからViewへ渡すデータの扱いを見直しました。
+
+最終的には、Controller側でログインユーザーと投稿者を比較して権限制御を行い、Thymeleaf側では投稿者本人の場合のみ編集・削除ボタンを表示する形に修正しました。
+
+また、UI改善時にはテンプレート表示エラーが発生したため、Thymeleafの式、認証情報の扱い、テンプレートの参照関係を確認しながら原因を切り分けて修正しました。
+
+この経験を通じて、単に機能を実装するだけでなく、エラーの原因を特定し、認証・認可・画面表示の関係を理解しながら修正する重要性を学びました。
+
+---
+
+## What I Learned
+
+この開発を通じて、以下の内容を実装レベルで学びました。
+
+- Spring Bootを用いたWebアプリケーションの基本構成
+- MVCアーキテクチャにおけるController、Repository、Entity、Viewの役割
+- Spring Securityによる認証機能の実装
+- ログインユーザーに応じた認可制御
+- UserとPostのリレーション設計
+- Thymeleafでの条件分岐と画面制御
+- GitHubを用いたソースコード管理
+- UI改善によるユーザー体験の向上
+- エラー発生時に原因を切り分けて修正するデバッグ経験
+- 実装した内容をREADMEで整理し、他者に伝わる形でまとめる重要性
+
+---
+
+## Version History
+
+### v1.1 - UI Improvement
+
+- Added a shared CSS file for consistent design
+- Improved login and registration page layout
+- Redesigned the post list using a card-style UI
+- Improved form design for creating and editing posts
+- Fixed template rendering issues caused by UI updates
+
+### v1.0 - Initial Release
+
+- Implemented user registration and login
+- Implemented CRUD functionality for posts
+- Added authorization so only authors can edit or delete their own posts
+- Connected users and posts through entity relationships
+
+---
+
+## Future Improvements
+
+今後は、以下の改善を行う予定です。
+
+- Add form validation for post creation and editing
+- Improve error handling for invalid operations
+- Add unit tests and controller tests
+- Improve exception handling for unauthorized access
+- Add database setup instructions for MySQL
+- Add Docker support for easier setup
+- Deploy the application so it can be accessed online
+- Convert the application to REST API architecture
+- Separate frontend and backend using React
+- Improve security settings and password validation
+
+---
+
+## Repository
+
+GitHub: https://github.com/sirokuma-cloud/Bulletin-board-application

@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PostValidationTest {
 
@@ -22,6 +23,17 @@ class PostValidationTest {
     }
 
     @Test
+    void validPostShouldPassValidation() {
+        Post post = new Post();
+        post.setTitle("Valid title");
+        post.setContent("This is valid content.");
+
+        Set<ConstraintViolation<Post>> violations = validator.validate(post);
+
+        assertTrue(violations.isEmpty());
+    }
+
+    @Test
     void titleShouldNotBeBlank() {
         Post post = new Post();
         post.setTitle("");
@@ -29,7 +41,26 @@ class PostValidationTest {
 
         Set<ConstraintViolation<Post>> violations = validator.validate(post);
 
-        assertFalse(violations.isEmpty());
+        assertEquals(1, violations.size());
+        assertTrue(
+                violations.stream()
+                        .anyMatch(v -> v.getMessage().equals("Title is required"))
+        );
+    }
+
+    @Test
+    void contentShouldNotBeBlank() {
+        Post post = new Post();
+        post.setTitle("Valid title");
+        post.setContent("");
+
+        Set<ConstraintViolation<Post>> violations = validator.validate(post);
+
+        assertEquals(1, violations.size());
+        assertTrue(
+                violations.stream()
+                        .anyMatch(v -> v.getMessage().equals("Content is required"))
+        );
     }
 
     @Test
@@ -40,7 +71,11 @@ class PostValidationTest {
 
         Set<ConstraintViolation<Post>> violations = validator.validate(post);
 
-        assertFalse(violations.isEmpty());
+        assertEquals(1, violations.size());
+        assertTrue(
+                violations.stream()
+                        .anyMatch(v -> v.getMessage().equals("Title must be 50 characters or less"))
+        );
     }
 
     @Test
@@ -51,6 +86,32 @@ class PostValidationTest {
 
         Set<ConstraintViolation<Post>> violations = validator.validate(post);
 
-        assertFalse(violations.isEmpty());
+        assertEquals(1, violations.size());
+        assertTrue(
+                violations.stream()
+                        .anyMatch(v -> v.getMessage().equals("Content must be 500 characters or less"))
+        );
+    }
+
+    @Test
+    void titleWithExactly50CharactersShouldPassValidation() {
+        Post post = new Post();
+        post.setTitle("a".repeat(50));
+        post.setContent("This is valid content.");
+
+        Set<ConstraintViolation<Post>> violations = validator.validate(post);
+
+        assertTrue(violations.isEmpty());
+    }
+
+    @Test
+    void contentWithExactly500CharactersShouldPassValidation() {
+        Post post = new Post();
+        post.setTitle("Valid title");
+        post.setContent("a".repeat(500));
+
+        Set<ConstraintViolation<Post>> violations = validator.validate(post);
+
+        assertTrue(violations.isEmpty());
     }
 }

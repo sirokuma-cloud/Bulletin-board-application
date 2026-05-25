@@ -88,7 +88,7 @@ Java / Spring Boot を用いて開発した、ユーザー認証付きの簡易�
 登録済みユーザーがログインできる画面です。  
 Spring Security を用いて認証処理を行っています。
 
-![ログイン画面](docs/images/login.png)
+![ログイン画面](docs/images/login-screen.png)
 
 ---
 
@@ -96,7 +96,7 @@ Spring Security を用いて認証処理を行っています。
 
 ログインユーザーが新しい投稿を作成する画面です。
 
-![新規投稿画面](docs/images/create-post.png)
+![新規投稿画面](docs/images/CreatePost-screen.png)
 
 ---
 
@@ -105,7 +105,7 @@ Spring Security を用いて認証処理を行っています。
 投稿者本人ではないユーザーには、編集・削除操作が表示されない、または制限されるようにしています。  
 これにより、他人の投稿を変更できないようにしています。
 
-![別ユーザー視点](docs/images/another-user-view.png)
+![別ユーザー視点](docs/images/PostsSubjective-screen.png)
 
 ---
 
@@ -138,7 +138,7 @@ Spring Security を用いて認証処理を行っています。
 
 投稿が存在しない場合、空の画面ではなく「まだ投稿がない」ことを示すメッセージを表示します。
 
-![投稿なし](docs/images/no-posts.png)
+![投稿なし](docs/images/Posts-screen.png)
 
 ---
 

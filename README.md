@@ -18,6 +18,7 @@ CRUD機能だけでなく、認証・認可、入力バリデーション、エ�
 - [実装上のポイント](#実装上のポイント)
 - [バリデーション・エラーハンドリング](#バリデーションエラーハンドリング)
 - [セキュリティ面で工夫した点](#セキュリティ面で工夫した点)
+- [設計図](#設計図)
 - [画面イメージ](#画面イメージ)
 - [実行方法](#実行方法)
 - [テスト](#テスト)
@@ -203,6 +204,134 @@ CRUD機能だけでなく、ユーザー情報と投稿情報の関係性を意�
 また、ユーザー登録時には同じユーザー名で登録できないようにし、Controller側の事前チェックとDB側の一意制約の両方で重複登録を防止しています。
 
 このように、フロントエンド側の表示制御とバックエンド側の認可制御を組み合わせることで、より安全な設計を意識しています。
+
+---
+
+## 設計図
+
+本アプリケーションのデータ構造、画面遷移、全体構成を以下に示します。
+
+CRUD機能だけでなく、ユーザー認証、投稿者本人のみ操作可能な認可制御、入力バリデーションを含めた設計を意識しています。
+
+---
+
+### ER図
+
+ユーザーと投稿の関係は、1人のユーザーが複数の投稿を作成できる「1対多」の関係です。
+
+投稿データには作成者情報を紐付けており、ログイン中のユーザーと投稿者が一致する場合のみ編集・削除を許可します。
+
+```mermaid
+erDiagram
+    USERS ||--o{ POST : "creates"
+
+    USERS {
+        Long id PK
+        String username UK
+        String password
+    }
+
+    POST {
+        Long id PK
+        String title
+        String content
+        Long user_id FK
+    }
+```
+
+---
+
+### 画面遷移図
+
+未ログインユーザーは、ログイン画面またはユーザー登録画面に遷移します。
+
+ログイン後は投稿一覧画面を起点として、投稿作成・編集・削除を行えます。
+
+編集・削除については、投稿者本人のみ操作可能です。
+
+```mermaid
+flowchart TD
+    A[投稿一覧画面] --> B[ログイン画面]
+    A --> C[ユーザー登録画面]
+
+    C --> D[登録処理]
+    D --> B
+
+    B --> E[ログイン処理]
+    E --> A
+
+    A --> F[新規投稿画面]
+    F --> G[投稿作成処理]
+    G --> A
+
+    A --> H[投稿編集画面]
+    H --> I[投稿更新処理]
+    I --> A
+
+    A --> J[投稿削除処理]
+    J --> A
+
+    A --> K[ログアウト]
+    K --> B
+
+    H --> L[権限エラー]
+    J --> L
+    L --> A
+```
+
+---
+
+### アーキテクチャ図
+
+本アプリケーションは、Spring Bootを中心としたMVC構成で実装しています。
+
+Controllerがリクエストを受け取り、Repositoryを通じてデータベースへアクセスします。
+
+画面表示にはThymeleafを使用し、認証・認可にはSpring Securityを使用しています。
+
+```mermaid
+flowchart LR
+    User[ユーザー / ブラウザ]
+
+    subgraph Frontend[画面表示]
+        Thymeleaf[Thymeleaf Templates]
+        CSS[CSS]
+    end
+
+    subgraph Backend[Spring Boot Application]
+        Security[Spring Security]
+        Controller[Controller]
+        Entity[Entity]
+        Repository[Repository]
+        Validation[Validation]
+    end
+
+    subgraph Database[Database]
+        H2[(H2 Database)]
+    end
+
+    User -->|HTTP Request| Security
+    Security --> Controller
+    Controller -->|Modelを渡す| Thymeleaf
+    Thymeleaf -->|HTML Response| User
+
+    Controller --> Validation
+    Controller --> Repository
+    Repository --> Entity
+    Repository --> H2
+
+    CSS --> Thymeleaf
+```
+
+---
+
+### 設計上のポイント
+
+- `User` と `Post` を分け、投稿に作成者情報を紐付けることで、投稿者本人のみ編集・削除できるようにしました。
+- 画面上のボタン表示だけでなく、Controller側でもログイン中のユーザーと投稿者を照合しています。
+- URLを直接入力された場合でも、他ユーザーの投稿を編集・削除できないようにしています。
+- MVC構成により、画面表示、リクエスト処理、データ操作の役割を分離しています。
+- ER図・画面遷移図・アーキテクチャ図をREADMEに追加することで、採用担当者がアプリの構造を短時間で把握しやすくしています。
 
 ---
 

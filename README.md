@@ -25,6 +25,7 @@ CRUD機能だけでなく、認証・認可、入力バリデーション、エ�
 - [この開発で学んだこと](#この開発で学んだこと)
 - [バージョン履歴](#バージョン履歴)
 - [今後の改善点](#今後の改善点)
+- [アピールポイント](#アピールポイント)
 
 ---
 
@@ -192,37 +193,39 @@ CRUD機能だけでなく、ユーザー情報と投稿情報の関係性を意�
 
 ### 投稿一覧画面
 
-![投稿一覧画面](docs/post-list.png)
+![投稿一覧画面](docs/images/Posts-screen.png)
+
+### 投稿一覧画面（カード型UI）
+
+![投稿一覧画面（カード型UI）](docs/images/post-list.png)
 
 ### ログイン画面
 
-![ログイン画面](docs/login.png)
+![ログイン画面](docs/images/login-screen.png)
+
+### ユーザー登録画面
+
+![ユーザー登録画面](docs/images/CreateAccount-screen.png)
 
 ### 新規投稿画面
 
-![新規投稿画面](docs/create-post.png)
+![新規投稿画面](docs/images/CreatePost-screen.png)
 
 ### 投稿一覧（別ユーザー視点）画面
 
-![投稿一覧（別ユーザー視点）画面](docs/other-user-view.png)
+![投稿一覧（別ユーザー視点）画面](docs/images/PostsSubjective-screen.png)
 
----
+### バリデーションエラー：必須入力
 
-## 実行方法
+![バリデーションエラー：必須入力](docs/images/validation-required.png)
 
-以下の手順でローカル環境にて実行できます。
+### バリデーションエラー：文字数制限
 
-```bash
-git clone https://github.com/sirokuma-cloud/Bulletin-board-application.git
-cd Bulletin-board-application
-./mvnw spring-boot:run
-```
+![バリデーションエラー：文字数制限](docs/images/validation-length.png)
 
-ブラウザで以下にアクセスします。
+### 不正アクセス時のエラー画面
 
-```text
-http://localhost:8080
-```
+![不正アクセス時のエラー画面](docs/images/post-not-found.png)
 
 ---
 
@@ -248,6 +251,7 @@ http://localhost:8080
 
 ```bash
 ./mvnw test
+```
 
 テストを通して、投稿作成・編集時の入力バリデーションが正しく機能していることを確認しています。
 

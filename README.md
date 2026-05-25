@@ -105,6 +105,16 @@ Version 1.1では、共通CSSファイルを追加し、ログイン画面、ユ
 
 ---
 
+### v1.2 - Validation and Error Handling Improvement
+
+- Added validation for post title and content
+- Prevented empty title and empty content from being submitted
+- Added maximum length validation for title and content
+- Displayed validation error messages on create and edit forms
+- Improved handling of non-existing post IDs
+- Improved handling of unauthorized edit and delete operations
+- Added basic validation tests for post forms
+
 ## Screenshots
 
 ### Post List

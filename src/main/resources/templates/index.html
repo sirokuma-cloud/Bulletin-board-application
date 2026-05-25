@@ -8,39 +8,54 @@
 <body>
 
 <div class="container">
-    <h1>Posts</h1>
-
-    <!-- 新規投稿リンク -->
-    <a class="btn" th:href="@{/posts/new}">Create New Post</a>
+    <div class="page-header">
+        <h1>Posts</h1>
+        <a class="btn primary" th:href="@{/posts/new}">Create New Post</a>
+    </div>
 
     <hr>
+
+    <!-- Success message -->
+    <div class="alert success" th:if="${successMessage}" th:text="${successMessage}">
+        Success message
+    </div>
+
+    <!-- Error message -->
+    <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}">
+        Error message
+    </div>
+
+    <!-- 投稿がない場合 -->
+    <div class="empty-message" th:if="${#lists.isEmpty(posts)}">
+        No posts yet. Create your first post!
+    </div>
 
     <!-- 投稿一覧 -->
     <div th:each="post : ${posts}" class="post-card">
 
         <!-- タイトル -->
-        <div class="post-title" th:text="${post.title}"></div>
+        <h2 class="post-title" th:text="${post.title}">Post title</h2>
 
         <!-- 内容 -->
-        <div class="post-content" th:text="${post.content}"></div>
+        <p class="post-content" th:text="${post.content}">Post content</p>
 
         <!-- 投稿者 -->
         <div class="post-meta">
             Author:
-            <span th:text="${post.user != null ? post.user.username : 'Unknown'}"></span>
+            <span th:text="${post.user != null ? post.user.username : 'Unknown'}">Unknown</span>
         </div>
 
         <!-- 投稿者本人だけ編集・削除を表示 -->
-        <div th:if="${post.user != null and #authentication.name == post.user.username}">
+        <div class="post-actions" th:if="${post.user != null and #authentication.name == post.user.username}">
 
             <!-- 編集 -->
-            <a class="btn" th:href="@{/posts/edit/{id}(id=${post.id})}">
+            <a class="btn secondary" th:href="@{/posts/edit/{id}(id=${post.id})}">
                 Edit
             </a>
 
             <!-- 削除 -->
-            <form th:action="@{/posts/delete/{id}(id=${post.id})}" method="post" style="display:inline;">
-                <button type="submit">
+            <form th:action="@{/posts/delete/{id}(id=${post.id})}" method="post" class="inline-form">
+                <button type="submit" class="btn danger">
                     Delete
                 </button>
             </form>

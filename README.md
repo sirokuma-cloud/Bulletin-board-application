@@ -119,7 +119,7 @@ Spring Security を用いて認証処理を行っています。
 
 Users can log in through this page.
 
-![Login Page](docs/images/login.png)
+![Login Page](docs/images/login-screen.png)
 
 ---
 
@@ -129,7 +129,7 @@ Users can log in through this page.
 
 Logged-in users can create a new post.
 
-![Create Post Page](docs/images/create-post.png)
+![Create Post Page](docs/images/CreatePost-screen.png)
 
 ---
 
@@ -140,7 +140,7 @@ Logged-in users can create a new post.
 
 Users cannot edit or delete posts created by other users.
 
-![Another User View](docs/images/another-user-view.png)
+![Another User View](docs/images/PostsSubjective-screen.png)
 
 ---
 
@@ -181,7 +181,7 @@ When a post cannot be found, a clear error message is displayed.
 
 When there are no posts, an empty-state message is displayed.
 
-![No Posts](docs/images/no-posts.png)
+![No Posts](docs/images/Posts-screen.png)
 
 ---
 

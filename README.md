@@ -1,5 +1,7 @@
 # 簡易掲示板アプリケーション
 
+![CI](https://github.com/sirokuma-cloud/Bulletin-board-application/actions/workflows/ci.yml/badge.svg)
+
 Java / Spring Boot / Spring Security を使用して開発した、ユーザー認証付きの掲示板アプリケーションです。
 
 ユーザー登録・ログイン後に、投稿の作成、一覧表示、編集、削除ができます。  

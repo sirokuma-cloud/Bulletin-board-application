@@ -1,9 +1,9 @@
 package com.example.board.controller;
 
 import com.example.board.entity.Post;
-import com.example.board.entity.User;
-import com.example.board.repository.PostRepository;
-import com.example.board.repository.UserRepository;
+import com.example.board.service.PostService;
+import com.example.board.service.exception.PostNotFoundException;
+import com.example.board.service.exception.UnauthorizedPostAccessException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,23 +12,20 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-import java.util.Optional;
 
 @Controller
 public class PostController {
 
-    private final PostRepository postRepository;
-    private final UserRepository userRepository;
+    private final PostService postService;
 
-    public PostController(PostRepository postRepository, UserRepository userRepository) {
-        this.postRepository = postRepository;
-        this.userRepository = userRepository;
+    public PostController(PostService postService) {
+        this.postService = postService;
     }
 
     // 投稿一覧表示
     @GetMapping("/")
     public String index(Model model) {
-        model.addAttribute("posts", postRepository.findAll());
+        model.addAttribute("posts", postService.findAllPosts());
         return "index";
     }
 
@@ -50,12 +47,7 @@ public class PostController {
             return "createPost";
         }
 
-        User user = userRepository
-                .findByUsername(principal.getName())
-                .orElseThrow();
-
-        post.setUser(user);
-        postRepository.save(post);
+        postService.createPost(post, principal.getName());
 
         return "redirect:/";
     }
@@ -68,22 +60,17 @@ public class PostController {
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
-        Optional<Post> optionalPost = postRepository.findById(id);
-
-        if (optionalPost.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "The post was not found.");
+        try {
+            Post post = postService.findEditablePost(id, principal.getName());
+            model.addAttribute("post", post);
+            return "editPost";
+        } catch (PostNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/";
+        } catch (UnauthorizedPostAccessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/";
         }
-
-        Post post = optionalPost.get();
-
-        if (post.getUser() == null || !post.getUser().getUsername().equals(principal.getName())) {
-            redirectAttributes.addFlashAttribute("errorMessage", "You are not authorized to edit this post.");
-            return "redirect:/";
-        }
-
-        model.addAttribute("post", post);
-        return "editPost";
     }
 
     // 投稿更新
@@ -95,32 +82,25 @@ public class PostController {
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
-        Optional<Post> optionalPost = postRepository.findById(id);
+        try {
+            Post existingPost = postService.findEditablePost(id, principal.getName());
 
-        if (optionalPost.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "The post was not found.");
+            if (bindingResult.hasErrors()) {
+                updatedPost.setId(id);
+                updatedPost.setUser(existingPost.getUser());
+                return "editPost";
+            }
+
+            postService.updatePost(id, updatedPost, principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", "Post updated successfully.");
             return "redirect:/";
-        }
-
-        Post post = optionalPost.get();
-
-        if (post.getUser() == null || !post.getUser().getUsername().equals(principal.getName())) {
+        } catch (PostNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/";
+        } catch (UnauthorizedPostAccessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "You are not authorized to update this post.");
             return "redirect:/";
         }
-
-        if (bindingResult.hasErrors()) {
-            updatedPost.setId(id);
-            updatedPost.setUser(post.getUser());
-            return "editPost";
-        }
-
-        post.setTitle(updatedPost.getTitle());
-        post.setContent(updatedPost.getContent());
-        postRepository.save(post);
-
-        redirectAttributes.addFlashAttribute("successMessage", "Post updated successfully.");
-        return "redirect:/";
     }
 
     // 投稿削除
@@ -130,23 +110,16 @@ public class PostController {
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
-        Optional<Post> optionalPost = postRepository.findById(id);
-
-        if (optionalPost.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "The post was not found.");
+        try {
+            postService.deletePost(id, principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", "Post deleted successfully.");
+            return "redirect:/";
+        } catch (PostNotFoundException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/";
+        } catch (UnauthorizedPostAccessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/";
         }
-
-        Post post = optionalPost.get();
-
-        if (post.getUser() == null || !post.getUser().getUsername().equals(principal.getName())) {
-            redirectAttributes.addFlashAttribute("errorMessage", "You are not authorized to delete this post.");
-            return "redirect:/";
-        }
-
-        postRepository.delete(post);
-        redirectAttributes.addFlashAttribute("successMessage", "Post deleted successfully.");
-
-        return "redirect:/";
     }
 }

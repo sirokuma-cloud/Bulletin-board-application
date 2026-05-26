@@ -303,9 +303,9 @@ flowchart TD
 
 本アプリケーションは、Spring Bootを中心としたMVC構成で実装しています。
 
-Controllerがリクエストを受け取り、Repositoryを通じてデータベースへアクセスします。
+v1.3 patchではService層を追加し、Controllerに集中していた投稿処理、ユーザー登録処理、認可判定をServiceへ分離しました。
 
-画面表示にはThymeleafを使用し、認証・認可にはSpring Securityを使用しています。
+Controllerはリクエスト受付と画面遷移を担当し、Serviceはビジネスロジック、Repositoryはデータベースアクセスを担当します。
 
 ```mermaid
 flowchart LR
@@ -319,6 +319,7 @@ flowchart LR
     subgraph Backend[Spring Boot Application]
         Security[Spring Security]
         Controller[Controller]
+        Service[Service]
         Entity[Entity]
         Repository[Repository]
         Validation[Validation]
@@ -334,7 +335,8 @@ flowchart LR
     Thymeleaf -->|HTML Response| User
 
     Controller --> Validation
-    Controller --> Repository
+    Controller --> Service
+    Service --> Repository
     Repository --> Entity
     Repository --> H2
 
@@ -537,7 +539,19 @@ Spring Security導入後、ログイン中のユーザー情報をどのよう�
 
 ---
 
-### 5. UI改善時のテンプレートエラー修正
+### 5. Service層の追加による責務分離
+
+v1.3 patchでは、Controllerに集中していた投稿処理、ユーザー登録処理、認可判定をService層へ分離しました。
+
+投稿作成・編集・削除に関する処理は `PostService` に集約し、ユーザー登録時の重複確認・パスワード暗号化・保存処理は `UserService` に移しました。
+
+これにより、Controllerはリクエスト受付、バリデーション結果の確認、画面遷移に集中できるようになり、アプリケーション全体の責務が明確になりました。
+
+また、投稿者本人のみ編集・削除できる認可判定をService層でも行うことで、画面表示だけに依存しない安全な構成にしています。
+
+---
+
+### 6. UI改善時のテンプレートエラー修正
 
 UI改善の際、Thymeleafのテンプレート内で認証情報や投稿者情報を扱う部分にエラーが発生しました。
 
@@ -559,6 +573,16 @@ READMEを整備することで、実装した内容を第三者にわかりや�
 ---
 
 ## バージョン履歴
+
+### v1.4 patch - Service層追加
+
+- `PostService` を追加し、投稿作成・編集・更新・削除処理をControllerから分離
+- `UserService` を追加し、ユーザー登録時の重複確認・パスワード暗号化・保存処理を分離
+- 投稿者本人のみ編集・削除できる認可判定をService層へ集約
+- Controllerの役割をリクエスト受付、バリデーション結果の確認、画面遷移に整理
+- Service層追加により、責務分離・保守性・テストしやすさを改善
+
+---
 
 ### v1.3 - テスト・CI追加
 
@@ -617,7 +641,6 @@ READMEを整備することで、実装した内容を第三者にわかりや�
 - 投稿検索機能の追加
 - ページネーション機能の追加
 - MySQLなど外部データベースへの移行
-- Service層の追加による責務分離
 - REST API化
 - Reactなどを用いたフロントエンド分離
 - Dockerによる開発環境の統一
@@ -633,3 +656,9 @@ READMEを整備することで、実装した内容を第三者にわかりや�
 また、認可・登録系の処理についてはMockMvcを用いたテストを追加し、見た目だけでは確認しづらい不正操作対策も自動で検証できるようにしました。
 
 短期間で作成したアプリですが、段階的に機能改善を行い、単なる学習用アプリではなく、改善過程と品質向上の取り組みが伝わるポートフォリオとして整理しています。
+
+v1.3 patchでは、Controllerに集中していた処理をService層へ分離し、責務分離を意識した構成に改善しました。
+
+投稿作成・編集・削除、投稿者本人チェック、ユーザー登録時の重複確認・パスワード暗号化をService層に集約することで、Controllerは画面遷移や入力チェックに集中できるようにしています。
+
+この改善により、単に動くアプリではなく、保守性や拡張性を意識したWebアプリケーション構成に近づけました。

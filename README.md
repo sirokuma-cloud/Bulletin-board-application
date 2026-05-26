@@ -328,20 +328,18 @@ flowchart LR
 
 各画面で確認できる機能を以下に整理しています。
 
+| 画面 | 確認できる機能 | スクリーンショット |
 |---|---|---|
-| 投稿一覧とログイン後の基本画面 | 投稿一覧画面 | `docs/images/Posts-screen.png` |
-| UI改善後の視認性 | カード型投稿一覧 | `docs/images/post-list.png` |
-| 認証機能 | ログイン画面 | `docs/images/login-screen.png` |
-| ユーザー登録 | 新規ユーザー登録画面 | `docs/images/CreateAccount-screen.png` |
-| 投稿作成 | 新規投稿画面 | `docs/images/CreatePost-screen.png` |
-| 認可制御 | 別ユーザー視点の投稿一覧 | `docs/images/PostsSubjective-screen.png` |
-| 入力制御 | 必須入力エラー | `docs/images/validation-required.png` |
-| 入力制御 | 文字数制限エラー | `docs/images/validation-length.png` |
-| 不正操作対策 | 不正アクセス時のエラー画面 | `docs/images/post-not-found.png` |
-| 検索機能 | 検索結果画面 | `docs/images/post-search-results-admin.png` |
-| 検索機能 | 検索結果1件画面 | `docs/images/post-search-single-result.png` |
-| 検索機能 | 検索結果なし画面 | `docs/images/post-search-no-results.png` |
-| ページネーション | 投稿一覧のページ分割 | `docs/images/post-pagination-admin.png` |
+| 投稿一覧画面 | 投稿一覧、カード型UI、ログイン後の基本画面 | `docs/images/post-list.png` |
+| ログイン画面 | Spring Securityによるログイン | `docs/images/login-screen.png` |
+| ユーザー登録画面 | 新規ユーザー登録、入力フォーム | `docs/images/CreateAccount-screen.png` |
+| 新規投稿画面 | 投稿作成フォーム、入力バリデーション対象 | `docs/images/CreatePost-screen.png` |
+| 別ユーザー視点の投稿一覧 | 投稿者本人以外には編集・削除ボタンを表示しない制御 | `docs/images/PostsSubjective-screen.png` |
+| バリデーションエラー画面 | 必須入力・文字数制限のエラー表示 | `docs/images/validation-required.png` |
+| 不正アクセス時の画面 | URL直打ちなどの不正操作対策 | `docs/images/post-not-found.png` |
+| 検索結果画面 | キーワード検索、検索結果件数表示 | `docs/images/post-search-results-admin.png` |
+| 検索結果なし画面 | 検索結果0件時のメッセージ表示 | `docs/images/post-search-no-results.png` |
+| ページネーション画面 | 投稿一覧のページ分割表示 | `docs/images/post-pagination-admin.png` |
 
 ### 主要画面
 

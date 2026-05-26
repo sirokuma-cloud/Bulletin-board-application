@@ -6,8 +6,9 @@ import com.example.board.repository.PostRepository;
 import com.example.board.repository.UserRepository;
 import com.example.board.service.exception.PostNotFoundException;
 import com.example.board.service.exception.UnauthorizedPostAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -26,51 +27,56 @@ public class PostService {
         return postRepository.findAll();
     }
 
-    @Transactional
-    public void createPost(Post post, String username) {
-        User user = findUserByUsername(username);
-        post.setUser(user);
-        postRepository.save(post);
+    public Page<Post> findAllPosts(Pageable pageable) {
+        return postRepository.findAll(pageable);
     }
 
-    public Post findEditablePost(Long postId, String username) {
-        Post post = findPostById(postId);
-        validateOwner(post, username, "You are not authorized to edit this post.");
+    public Page<Post> searchPosts(String keyword, Pageable pageable) {
+        return postRepository
+                .findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrUserUsernameContainingIgnoreCase(
+                        keyword,
+                        keyword,
+                        keyword,
+                        pageable
+                );
+    }
+
+    public Post createPost(Post post, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        post.setUser(user);
+        return postRepository.save(post);
+    }
+
+    public Post findEditablePost(Long id, String username) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(PostNotFoundException::new);
+
+        if (post.getUser() == null || !post.getUser().getUsername().equals(username)) {
+            throw new UnauthorizedPostAccessException("You are not authorized to edit this post.");
+        }
+
         return post;
     }
 
-    @Transactional
-    public void updatePost(Long postId, Post updatedPost, String username) {
-        Post post = findPostById(postId);
-        validateOwner(post, username, "You are not authorized to update this post.");
+    public Post updatePost(Long id, Post updatedPost, String username) {
+        Post existingPost = findEditablePost(id, username);
 
-        post.setTitle(updatedPost.getTitle());
-        post.setContent(updatedPost.getContent());
+        existingPost.setTitle(updatedPost.getTitle());
+        existingPost.setContent(updatedPost.getContent());
 
-        postRepository.save(post);
+        return postRepository.save(existingPost);
     }
 
-    @Transactional
-    public void deletePost(Long postId, String username) {
-        Post post = findPostById(postId);
-        validateOwner(post, username, "You are not authorized to delete this post.");
+    public void deletePost(Long id, String username) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(PostNotFoundException::new);
+
+        if (post.getUser() == null || !post.getUser().getUsername().equals(username)) {
+            throw new UnauthorizedPostAccessException("You are not authorized to delete this post.");
+        }
 
         postRepository.delete(post);
-    }
-
-    private Post findPostById(Long postId) {
-        return postRepository.findById(postId)
-                .orElseThrow(PostNotFoundException::new);
-    }
-
-    private User findUserByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow();
-    }
-
-    private void validateOwner(Post post, String username, String errorMessage) {
-        if (post.getUser() == null || !post.getUser().getUsername().equals(username)) {
-            throw new UnauthorizedPostAccessException(errorMessage);
-        }
     }
 }

@@ -5,6 +5,10 @@ import com.example.board.service.PostService;
 import com.example.board.service.exception.PostNotFoundException;
 import com.example.board.service.exception.UnauthorizedPostAccessException;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,10 +26,42 @@ public class PostController {
         this.postService = postService;
     }
 
-    // 投稿一覧表示
+    // 投稿一覧表示・検索・ページネーション
     @GetMapping("/")
-    public String index(Model model) {
-        model.addAttribute("posts", postService.findAllPosts());
+    public String index(
+            @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
+            @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+            Model model
+    ) {
+        int pageSize = 5;
+
+        if (page < 0) {
+            page = 0;
+        }
+
+        String trimmedKeyword = keyword == null ? "" : keyword.trim();
+
+        Pageable pageable = PageRequest.of(
+                page,
+                pageSize,
+                Sort.by(Sort.Direction.DESC, "id")
+        );
+
+        Page<Post> postPage;
+
+        if (trimmedKeyword.isEmpty()) {
+            postPage = postService.findAllPosts(pageable);
+        } else {
+            postPage = postService.searchPosts(trimmedKeyword, pageable);
+        }
+
+        model.addAttribute("postPage", postPage);
+        model.addAttribute("posts", postPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", postPage.getTotalPages());
+        model.addAttribute("totalItems", postPage.getTotalElements());
+        model.addAttribute("keyword", trimmedKeyword);
+
         return "index";
     }
 
@@ -48,7 +84,6 @@ public class PostController {
         }
 
         postService.createPost(post, principal.getName());
-
         return "redirect:/";
     }
 
@@ -94,6 +129,7 @@ public class PostController {
             postService.updatePost(id, updatedPost, principal.getName());
             redirectAttributes.addFlashAttribute("successMessage", "Post updated successfully.");
             return "redirect:/";
+
         } catch (PostNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/";
@@ -114,6 +150,7 @@ public class PostController {
             postService.deletePost(id, principal.getName());
             redirectAttributes.addFlashAttribute("successMessage", "Post deleted successfully.");
             return "redirect:/";
+
         } catch (PostNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/";

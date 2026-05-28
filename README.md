@@ -3,10 +3,10 @@
 ![CI](https://github.com/sirokuma-cloud/Bulletin-board-application/actions/workflows/ci.yml/badge.svg)
 
 Java / Spring Boot / Spring Security を使用して開発した、ユーザー認証付きの掲示板アプリケーションです。  
-単なるCRUD実装に留めず、**認証・認可、入力バリデーション、エラーハンドリング、自動テスト、CI、Service層による責務分離、検索・ページネーション**まで段階的に改善しました。
+単なるCRUD実装に留めず、**認証・認可、入力バリデーション、エラーハンドリング、自動テスト、CI、Service層による責務分離、検索・ページネーション、PostgreSQL移行、Dockerによる環境構築**まで段階的に改善しました。
 
 > **採用担当者・エンジニア面接官に見てほしい点**  
-> 「動くアプリを作った」だけではなく、Webアプリケーションとして壊れやすい箇所を意識し、セキュリティ・品質・保守性を改善している点です。
+> 「動くアプリを作った」だけではなく、Webアプリケーションとして壊れやすい箇所を意識し、セキュリティ・品質・保守性・環境再現性を改善している点です。
 
 ---
 
@@ -46,6 +46,9 @@ Java / Spring Boot / Spring Security を使用して開発した、ユーザー�
 
 画面上で編集・削除ボタンを非表示にするだけではなく、URLを直接入力された場合でも他ユーザーの投稿を編集・削除できないように、サーバー側でも権限チェックを行っています。
 
+また、開発初期はH2 Databaseを使用していましたが、現在は**PostgreSQLへ移行**し、さらに**Docker / Docker ComposeでアプリケーションとDBをまとめて起動できる構成**に改善しています。  
+これにより、ローカル環境でも本番に近いDB構成で動作確認でき、他者が環境構築しやすい状態にしています。
+
 ---
 
 ## 2. デプロイURL
@@ -69,6 +72,8 @@ Renderの無料プランを使用しているため、一定時間アクセス�
 | 品質管理 | JUnit / MockMvc / GitHub Actions | テスト項目、CIバッジ | 変更後も壊れにくい開発姿勢 |
 | 保守性 | Controller / Service / Repository の責務分離 | アーキテクチャ図、Service層の説明 | コードを整理して改善する力 |
 | UX改善 | 検索、ページネーション、検索条件保持 | 画面イメージ、v1.5改善履歴 | 利用者目線で改善する力 |
+| 本番環境を意識したDB構成 | H2からPostgreSQLへ移行 | 使用技術、アーキテクチャ図、実行方法 | 実務に近いデータ永続化を考える力 |
+| 環境再現性 | Docker / Docker ComposeでアプリとDBをまとめて起動 | Docker実行手順、v1.6改善履歴 | 他者が動かしやすい開発環境を整える力 |
 
 ---
 
@@ -85,6 +90,8 @@ Renderの無料プランを使用しているため、一定時間アクセス�
 | テスト対象 | 投稿バリデーション、ユーザー登録、認可制御、未ログインアクセス制御 |
 | CI | GitHub Actionsでpush / pull request時に自動テスト実行 |
 | 設計改善 | Controller / Service / Repository に責務分離 |
+| データベース | PostgreSQL |
+| 環境構築 | Docker / Docker Compose |
 | デプロイ | Renderで公開 |
 
 ---
@@ -98,12 +105,14 @@ Renderの無料プランを使用しているため、一定時間アクセス�
 | 認証・認可 | Spring Security | ログイン機能とアクセス制御 |
 | テンプレートエンジン | Thymeleaf | サーバーサイドレンダリング |
 | ORM | Spring Data JPA | Entity / RepositoryによるDB操作 |
-| データベース | H2 Database | 開発時のデータ永続化 |
+| データベース | PostgreSQL | 本番環境を意識したデータ永続化 |
 | バリデーション | Jakarta Bean Validation | 入力値制約の実装 |
 | テスト | JUnit / MockMvc / AssertJ | 単体テスト・HTTPリクエスト単位の検証 |
 | CI | GitHub Actions | push / pull request時の自動テスト |
 | ビルドツール | Maven | 依存関係管理・ビルド |
 | フロントエンド | HTML / CSS | 画面表示とUI改善 |
+| コンテナ | Docker | アプリケーション実行環境の統一 |
+| コンテナ管理 | Docker Compose | Spring BootアプリとPostgreSQLの一括起動 |
 | デプロイ | Render | 第三者がURLから確認できる状態にするため |
 
 ---
@@ -148,6 +157,13 @@ Renderの無料プランを使用しているため、一定時間アクセス�
 - 投稿一覧のページネーション
 - 検索後のページ移動時に検索条件を保持
 - 検索結果0件時のメッセージ表示
+
+### Docker / PostgreSQL対応
+
+- PostgreSQLを使用したデータ永続化
+- Docker ComposeによるアプリケーションとDBの一括起動
+- ローカル環境差分を減らした実行環境
+- 採用担当者・面接官が手元で動作確認しやすい構成
 
 ---
 
@@ -214,6 +230,35 @@ GitHub Actionsを導入し、push / pull request時に自動でテストが実�
 
 検索対象はタイトルだけでなく、本文と投稿者名も含めています。  
 また、検索後にページを移動しても検索キーワードが保持されるようにし、検索条件を失わずに投稿を確認できるようにしました。
+
+---
+
+### 7.6 PostgreSQL移行による本番環境を意識したDB構成
+
+開発初期はH2 Databaseを使用していましたが、より実務に近い構成にするためPostgreSQLへ移行しました。
+
+H2は簡単に導入できる一方で、実際の運用環境で使われるDBとは挙動や制約の扱いが異なる場合があります。  
+PostgreSQLへ移行することで、データ永続化、接続設定、テーブル制約、環境変数によるDB接続情報の管理など、本番運用を意識した構成に近づけました。
+
+**意識した点**
+
+- 開発用DBから本番想定のDBへ移行する
+- アプリケーション側だけでなくDB側の制約も意識する
+- 環境変数でDB接続情報を切り替えられる構成にする
+
+---
+
+### 7.7 Docker / Docker Composeによる環境再現性の向上
+
+アプリケーションとPostgreSQLをDocker Composeでまとめて起動できるようにしました。
+
+これにより、JavaやPostgreSQLのローカル設定差分に依存しすぎず、他の開発者や採用担当者が同じ手順でアプリケーションを起動しやすくなります。
+
+**意識した点**
+
+- アプリケーションとDBを一括で起動できるようにする
+- 手元の環境差分による起動トラブルを減らす
+- READMEを見た人が短い手順で動作確認できるようにする
 
 ---
 
@@ -286,26 +331,27 @@ flowchart TD
 
 Controllerはリクエスト受付と画面遷移、Serviceはビジネスロジック、Repositoryはデータベースアクセスを担当します。
 
+Docker Composeを使用することで、Spring BootアプリケーションコンテナとPostgreSQLコンテナをまとめて起動できる構成にしています。
+
 ```mermaid
 flowchart LR
     User[ユーザー / ブラウザ]
 
-    subgraph Frontend[画面表示]
-        Thymeleaf[Thymeleaf Templates]
-        CSS[CSS]
-    end
+    subgraph Docker[Docker Compose]
+        subgraph App[Spring Boot Application]
+            Security[Spring Security]
+            Controller[Controller]
+            Service[Service]
+            Repository[Repository]
+            Entity[Entity]
+            Validation[Validation]
+            Thymeleaf[Thymeleaf Templates]
+            CSS[CSS]
+        end
 
-    subgraph Backend[Spring Boot Application]
-        Security[Spring Security]
-        Controller[Controller]
-        Service[Service]
-        Repository[Repository]
-        Entity[Entity]
-        Validation[Validation]
-    end
-
-    subgraph Database[Database]
-        H2[(H2 Database)]
+        subgraph Database[Database Container]
+            PostgreSQL[(PostgreSQL)]
+        end
     end
 
     User -->|HTTP Request| Security
@@ -317,7 +363,7 @@ flowchart LR
     Controller --> Service
     Service --> Repository
     Repository --> Entity
-    Repository --> H2
+    Repository --> PostgreSQL
 
     CSS --> Thymeleaf
 ```
@@ -330,7 +376,7 @@ flowchart LR
 
 | 画面 | 確認できる機能 | スクリーンショット |
 |---|---|---|
-| 投稿一覧画面 | 投稿一覧、カード型UI、ログイン後の基本画面 | `docs/images/post-list.png` |
+| 投稿一覧画面 | 投稿一覧、カード型UI、ログイン後の基本画面 | `docs/images/Posts-screen.png` |
 | ログイン画面 | Spring Securityによるログイン | `docs/images/login-screen.png` |
 | ユーザー登録画面 | 新規ユーザー登録、入力フォーム | `docs/images/CreateAccount-screen.png` |
 | 新規投稿画面 | 投稿作成フォーム、入力バリデーション対象 | `docs/images/CreatePost-screen.png` |
@@ -439,31 +485,73 @@ GitHub Actionsを使用し、push / pull request時に自動でテストを実�
 
 ## 11. 実行方法
 
-### 11.1 リポジトリをクローン
+このアプリケーションは、Dockerを使う方法と、Mavenで直接起動する方法のどちらでも実行できます。  
+PostgreSQLを含めて動作確認しやすいため、基本的にはDockerでの起動を推奨します。
+
+### 11.1 Dockerで起動する方法
+
+事前にDocker Desktopを起動しておきます。
 
 ```bash
 git clone https://github.com/sirokuma-cloud/Bulletin-board-application.git
 cd Bulletin-board-application
+docker compose up -d --build
 ```
 
-### 11.2 アプリケーションを起動
+起動後、ブラウザで以下にアクセスします。
 
-macOS / Linux：
+```text
+http://localhost:8080
+```
+
+アプリケーションのログを確認する場合：
 
 ```bash
+docker compose logs -f app
+```
+
+停止する場合：
+
+```bash
+docker compose down
+```
+
+DBのデータも含めて削除したい場合：
+
+```bash
+docker compose down -v
+```
+
+---
+
+### 11.2 Mavenで起動する方法
+
+ローカルでPostgreSQLを起動している場合は、Mavenから直接起動できます。
+
+```bash
+git clone https://github.com/sirokuma-cloud/Bulletin-board-application.git
+cd Bulletin-board-application
 ./mvnw spring-boot:run
 ```
 
-Windows：
+Windowsの場合：
 
 ```bash
 mvnw.cmd spring-boot:run
 ```
 
-### 11.3 ブラウザでアクセス
+ブラウザで以下にアクセスします。
 
 ```text
 http://localhost:8080
+```
+
+---
+
+### 11.3 テストを実行する方法
+
+```bash
+./mvnw test
 ```
 
 ---
@@ -478,6 +566,7 @@ http://localhost:8080
 | v1.3 | JUnit / MockMvcテスト、GitHub ActionsによるCI | 品質管理と自動テスト環境の整備 |
 | v1.4 | PostService / UserServiceの追加 | Controllerの肥大化を防ぎ、責務分離を実現 |
 | v1.5 | 投稿検索、ページネーション、検索条件保持 | 投稿数増加を想定したUX改善 |
+| v1.6 | PostgreSQL移行、Docker / Docker Compose導入 | 本番環境を意識したDB構成と環境再現性の向上 |
 
 ---
 
@@ -516,6 +605,16 @@ Spring Security導入後、ログイン中のユーザー情報をどのよう�
 
 ---
 
+### 13.5 PostgreSQL移行時の接続設定
+
+H2 Databaseではアプリケーション単体で簡単に起動できましたが、PostgreSQLへ移行すると、DBの起動、接続URL、ユーザー名、パスワード、コンテナ間通信などを正しく設定する必要がありました。
+
+特にDocker Compose上では、Spring BootアプリケーションからPostgreSQLへ接続する際に、`localhost`ではなくCompose内のサービス名で接続する必要がある点を確認しました。
+
+この経験を通して、アプリケーション単体の実装だけでなく、DB接続や実行環境を含めてWebアプリケーションが動作していることを理解できました。
+
+---
+
 ## 14. 学んだこと
 
 この開発を通して、WebアプリケーションではCRUD機能を作るだけでなく、認証・認可・バリデーション・エラーハンドリングが重要であることを学びました。
@@ -526,6 +625,9 @@ Spring Security導入後、ログイン中のユーザー情報をどのよう�
 
 Service層を追加したことで、Controllerに処理を集めすぎるとコードの見通しが悪くなることを理解し、責務分離を意識した構成に改善できました。
 
+さらに、PostgreSQL移行とDocker導入を通して、アプリケーションの機能だけでなく、実行環境やDB構成まで含めて整えることが重要だと学びました。  
+ローカルで動くだけではなく、他者が同じ手順で再現できる状態にすることも、開発成果物として評価されるポイントだと理解しました。
+
 ---
 
 ## 15. 今後の改善点
@@ -534,11 +636,10 @@ Service層を追加したことで、Controllerに処理を集めすぎるとコ
 
 | 優先度 | 現状の課題 | 改善案 | 期待される効果 |
 |---|---|---|---|
-| 高 | H2 Databaseは開発用途向けであり、本番運用を想定した永続化としては弱い | PostgreSQLへ移行 | 本番環境に近いデータ永続化を実現 |
 | 高 | Service層を追加したが、Service単位のテストが不足している | PostService / UserServiceの単体テスト追加 | ビジネスロジックの品質向上 |
 | 中 | 検索・ページネーション機能の自動テストが不足している | Repository / Controllerテスト追加 | v1.5で追加した機能の品質担保 |
 | 中 | テスト範囲を客観的に示せていない | テストカバレッジの可視化 | 品質の説明力向上 |
-| 中 | ローカル環境の再現性がまだ弱い | Docker / docker-compose導入 | 他者が動かしやすい構成にする |
+| 中 | DBの変更管理がまだ弱い | Flywayなどのマイグレーションツール導入 | テーブル定義変更を安全に管理できる |
 | 低 | Thymeleaf中心で画面とバックエンドが密結合になりやすい | REST API化 | フロントエンド分離や外部連携に対応しやすくする |
 | 低 | UIは改善したが、フロントエンド技術の発展余地がある | Reactなどを用いたフロントエンド分離 | より実務的な構成に近づける |
 
@@ -550,4 +651,6 @@ Service層を追加したことで、Controllerに処理を集めすぎるとコ
 
 特に、投稿者本人以外がURLを直接入力して編集・削除を試みた場合でも不正操作を防げるようにしており、Webアプリケーションで必要となるサーバー側の認可制御を意識しています。
 
-今後は、PostgreSQLへの移行、Service層の単体テスト追加、Docker化などを進め、より実務に近い構成へ改善していきます。
+さらに、PostgreSQL移行とDocker / Docker Compose導入により、開発用の簡易DBに依存した構成から、本番環境を意識したデータ永続化と環境再現性のある構成へ改善しました。
+
+今後は、Service層の単体テスト、検索・ページネーションのテスト、DBマイグレーション管理、テストカバレッジ可視化などを進め、より実務に近い構成へ改善していきます。

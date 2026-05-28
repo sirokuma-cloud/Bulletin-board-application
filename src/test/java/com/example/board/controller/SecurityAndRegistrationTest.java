@@ -68,7 +68,7 @@ class SecurityAndRegistrationTest {
     void otherUserShouldNotAccessEditFormDirectly() throws Exception {
         Post post = createPostOwnedBy("alice", "Original Title", "Original Content");
 
-        mockMvc.perform(get("/posts/edit/" + post.getId()))
+        mockMvc.perform(get("/posts/" + post.getId() + "/edit"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"))
                 .andExpect(flash().attribute("errorMessage", "You are not authorized to edit this post."));
@@ -98,7 +98,7 @@ class SecurityAndRegistrationTest {
     void otherUserShouldNotDeletePostDirectly() throws Exception {
         Post post = createPostOwnedBy("alice", "Original Title", "Original Content");
 
-        mockMvc.perform(post("/posts/delete/" + post.getId())
+        mockMvc.perform(post("/posts/" + post.getId() + "/delete")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"))

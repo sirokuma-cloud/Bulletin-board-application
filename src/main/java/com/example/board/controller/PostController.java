@@ -88,7 +88,7 @@ public class PostController {
     }
 
     // 編集フォーム表示
-    @GetMapping("/posts/edit/{id}")
+    @GetMapping("/posts/{id}/edit")
     public String showEditForm(
             @PathVariable Long id,
             Model model,
@@ -140,7 +140,7 @@ public class PostController {
     }
 
     // 投稿削除
-    @PostMapping("/posts/delete/{id}")
+    @PostMapping("/posts/{id}/delete")
     public String deletePost(
             @PathVariable Long id,
             Principal principal,

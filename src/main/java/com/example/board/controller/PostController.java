@@ -15,7 +15,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 
 @Controller
@@ -47,8 +49,10 @@ public class PostController {
 
         String trimmedKeyword = keyword == null ? "" : keyword.trim();
 
+        // JPA accepts an int offset; a large page number can exceed it after multiplication.
+        int queryPage = Math.min(page, Integer.MAX_VALUE / pageSize);
         Pageable pageable = PageRequest.of(
-                page,
+                queryPage,
                 pageSize,
                 Sort.by(Sort.Direction.DESC, "id")
         );
@@ -59,6 +63,15 @@ public class PostController {
             postPage = postService.findAllPosts(pageable);
         } else {
             postPage = postService.searchPosts(trimmedKeyword, pageable);
+        }
+
+        int lastPage = Math.max(0, postPage.getTotalPages() - 1);
+        if (page > lastPage) {
+            String redirect = "redirect:/?page=" + lastPage;
+            if (!trimmedKeyword.isEmpty()) {
+                redirect += "&keyword=" + UriUtils.encode(trimmedKeyword, StandardCharsets.UTF_8);
+            }
+            return redirect;
         }
 
         model.addAttribute("postPage", postPage);

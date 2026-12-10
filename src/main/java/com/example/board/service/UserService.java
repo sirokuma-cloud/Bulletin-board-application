@@ -5,7 +5,7 @@ import com.example.board.repository.UserRepository;
 import com.example.board.service.exception.DuplicateUsernameException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Service
 public class UserService {
@@ -22,13 +22,17 @@ public class UserService {
         return userRepository.findByUsername(username).isPresent();
     }
 
-    @Transactional
-    public void registerUser(User user) {
-        if (existsByUsername(user.getUsername())) {
-            throw new DuplicateUsernameException();
+    public void registerUser(String username, String password) {
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(password));
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            if (existsByUsername(username)) {
+                throw new DuplicateUsernameException();
+            }
+            throw e;
         }
-
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
     }
 }

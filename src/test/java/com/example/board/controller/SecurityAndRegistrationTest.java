@@ -16,9 +16,11 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -57,10 +59,59 @@ class SecurityAndRegistrationTest {
                         .param("password", "newPassword"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"))
-                .andExpect(model().attributeExists("error"))
-                .andExpect(model().attribute("error", "Username already exists"));
+                .andExpect(model().attributeHasFieldErrors("user", "username"))
+                .andExpect(content().string(containsString("Username already exists")))
+                .andExpect(content().string(not(containsString("newPassword"))));
 
         assertThat(userRepository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void blankCredentialsShouldShowFieldErrors() throws Exception {
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("username", " ").param("password", " "))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("user", "username", "password"))
+                .andExpect(content().string(containsString("Username is required")))
+                .andExpect(content().string(containsString("Password is required")));
+
+        assertThat(userRepository.count()).isZero();
+    }
+
+    @Test
+    void passwordLengthLimitShouldUseUtf8Bytes() throws Exception {
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("username", "alice").param("password", "あ".repeat(25)))
+                .andExpect(model().attributeHasFieldErrors("user", "password"));
+        assertThat(userRepository.count()).isZero();
+
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("username", "alice").param("password", "あ".repeat(24)))
+                .andExpect(redirectedUrl("/login"));
+        assertThat(userRepository.findByUsername("alice")).isPresent();
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void authorShouldBeAbleToCreateAndUpdatePost() throws Exception {
+        User author = new User();
+        author.setUsername("alice");
+        author.setPassword("password");
+        userRepository.save(author);
+
+        mockMvc.perform(post("/posts").with(csrf())
+                        .param("title", "First title").param("content", "First draft"))
+                .andExpect(redirectedUrl("/"));
+        Post created = postRepository.findAll().get(0);
+        assertThat(created.getUser().getId()).isEqualTo(author.getId());
+
+        mockMvc.perform(post("/posts/update/" + created.getId()).with(csrf())
+                        .param("title", "Edited title").param("content", "Second draft"))
+                .andExpect(redirectedUrl("/"));
+        Post updated = postRepository.findById(created.getId()).orElseThrow();
+        assertThat(updated.getTitle()).isEqualTo("Edited title");
+        assertThat(updated.getContent()).isEqualTo("Second draft");
+        assertThat(updated.getUser().getId()).isEqualTo(author.getId());
     }
 
     @Test

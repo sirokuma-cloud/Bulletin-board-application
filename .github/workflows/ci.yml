@@ -27,3 +27,34 @@ jobs:
 
       - name: Run tests
         run: ./mvnw test
+
+  test-postgresql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: board_test
+          POSTGRES_USER: board_ci
+          POSTGRES_PASSWORD: board_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U board_ci -d board_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Run tests against PostgreSQL 16
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/board_test
+          DATABASE_USERNAME: board_ci
+          DATABASE_PASSWORD: board_ci
+          DATABASE_DRIVER: org.postgresql.Driver
+        run: ./mvnw test
